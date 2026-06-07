@@ -121,8 +121,8 @@ async function fillCard(card) {
   if (!tab) { showToast('No active tab'); return; }
 
   await chrome.scripting.executeScript({
-    target: { tabId: tab.id, allFrames: true },
-    func: function(d) {
+    target: { tabId: tab.id },
+    func: function(data) {
       // Field mapping: try common selectors for each field
       var fields = {
         cardNumber: [
