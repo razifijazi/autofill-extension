@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 400px; max-height: 520px;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f0f1a; color: #e0e0e0;
+      padding: 16px; overflow-y: auto;
+    }
+    .header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px; padding-bottom: 10px;
+      border-bottom: 1px solid #1e1e3a;
+    }
+    .header h1 { font-size: 15px; font-weight: 600; color: #fff; }
+    .header .count {
+      margin-left: auto; font-size: 10px; color: #555;
+      background: #1a1a30; padding: 2px 8px; border-radius: 4px;
+    }
+    .tab-bar { display: flex; gap: 0; margin-bottom: 14px; }
+    .tab {
+      flex: 1; padding: 8px; text-align: center; font-size: 11px;
+      color: #555; cursor: pointer; border-bottom: 2px solid transparent;
+      transition: all 0.2s; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .tab.active { color: #7c4dff; border-bottom-color: #7c4dff; }
+    .tab:hover { color: #999; }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+    .section { margin-bottom: 12px; }
+    label {
+      display: block; font-size: 10px; color: #555;
+      text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;
+    }
+    textarea {
+      width: 100%; height: 80px; background: #16162a;
+      border: 1px solid #2a2a4a; border-radius: 8px; color: #e0e0e0;
+      padding: 10px; font-size: 11px; font-family: 'Consolas', monospace;
+      resize: vertical; outline: none;
+    }
+    textarea:focus { border-color: #7c4dff; }
+    textarea::placeholder { color: #333; }
+    .btn {
+      width: 100%; padding: 10px; border: none; border-radius: 8px;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #7c4dff, #448aff); color: #fff;
+    }
+    .btn-primary:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-danger {
+      background: linear-gradient(135deg, #d50000, #b71c1c); color: #fff;
+    }
+    .btn-danger:hover { opacity: 0.9; }
+    .btn-outline {
+      background: transparent; border: 1px solid #7c4dff40; color: #7c4dff;
+    }
+    .btn-outline:hover { background: #7c4dff15; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row .btn { flex: 1; }
+    .card-list { max-height: 240px; overflow-y: auto; }
+    .card-item {
+      background: #16162a; border: 1px solid #2a2a4a; border-radius: 6px;
+      padding: 8px 10px; margin-bottom: 6px;
+      display: flex; align-items: center; gap: 8px; font-size: 12px;
+      cursor: pointer; transition: border-color 0.2s;
+    }
+    .card-item:hover { border-color: #7c4dff40; }
+    .card-item.selected { border-color: #7c4dff; background: #1a1a35; }
+    .card-item .card-icon {
+      width: 32px; height: 22px; border-radius: 4px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 8px; font-weight: 700; flex-shrink: 0;
+    }
+    .card-icon.visa { background: linear-gradient(135deg, #1a1f71, #2e3ab2); color: #fff; }
+    .card-icon.mastercard { background: linear-gradient(135deg, #eb001b, #f79e1b); color: #fff; }
+    .card-icon.amex { background: linear-gradient(135deg, #006fcf, #00a4ef); color: #fff; }
+    .card-icon.discover { background: linear-gradient(135deg, #ff6000, #ffb300); color: #fff; }
+    .card-icon.default { background: #2a2a4a; color: #888; }
+    .card-item .card-info { flex: 1; min-width: 0; }
+    .card-item .card-name { color: #ccc; font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-item .card-num { color: #555; font-size: 10px; font-family: monospace; }
+    .card-item .card-exp { color: #444; font-size: 10px; font-family: monospace; }
+    .card-item .fill-btn {
+      background: linear-gradient(135deg, #7c4dff, #448aff); color: #fff;
+      border: none; border-radius: 4px; padding: 4px 10px; font-size: 10px;
+      font-weight: 600; cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .card-item .fill-btn:hover { opacity: 0.85; }
+    .card-item .del-btn {
+      background: none; border: none; color: #333; cursor: pointer;
+      font-size: 14px; padding: 0 2px; transition: color 0.2s;
+    }
+    .card-item .del-btn:hover { color: #ff5252; }
+    .empty-msg {
+      color: #333; font-size: 11px; text-align: center; padding: 20px;
+    }
+    .toast {
+      position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+      background: #00e676; color: #000; padding: 6px 16px; border-radius: 6px;
+      font-size: 11px; font-weight: 600; opacity: 0; transition: opacity 0.3s;
+      pointer-events: none; z-index: 99;
+    }
+    .toast.show { opacity: 1; }
+    .info-box {
+      background: #16162a; border-radius: 8px; padding: 10px;
+      font-size: 10px; color: #444; line-height: 1.6;
+    }
+    .info-box strong { color: #666; }
+    .footer {
+      text-align: center; font-size: 9px; color: #333;
+      margin-top: 12px; padding-top: 8px; border-top: 1px solid #1a1a2a;
+    }
+    .footer a { color: #7c4dff; text-decoration: none; }
+    .search-box {
+      width: 100%; background: #16162a; border: 1px solid #2a2a4a;
+      border-radius: 6px; color: #e0e0e0; padding: 7px 10px;
+      font-size: 11px; outline: none; margin-bottom: 8px;
+    }
+    .search-box:focus { border-color: #7c4dff; }
+    .search-box::placeholder { color: #333; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>AutoFill Pro</h1>
+    <span class="count" id="cardCount">0 cards</span>
+  </div>
+
+  <div class="tab-bar">
+    <div class="tab active" data-tab="cards">Cards</div>
+    <div class="tab" data-tab="import">Import</div>
+  </div>
+
+  <!-- CARDS TAB -->
+  <div class="tab-content active" id="tab-cards">
+    <input type="text" class="search-box" id="searchBox" placeholder="Search by name or card number...">
+    <div class="card-list" id="cardList"></div>
+  </div>
+
+  <!-- IMPORT TAB -->
+  <div class="tab-content" id="tab-import">
+    <div class="section">
+      <label>Paste Data (one card per line)</label>
+      <textarea id="importInput" placeholder="card|mm|yyyy|cvv|name|address|city|state|zip|country|phone"></textarea>
+    </div>
+    <div class="btn-row" style="margin-bottom:10px;">
+      <button class="btn btn-primary" id="importBtn">Import Cards</button>
+      <button class="btn btn-outline" id="clearAllBtn">Clear All</button>
+    </div>
+    <div class="info-box">
+      <strong>Format:</strong><br>
+      card_number|exp_month|exp_year|cvv|name|address|city|state|zip|country|phone<br><br>
+      <strong>Example:</strong><br>
+      5343036020983663|08|2027|465|Stacy White|1401 south main street|Mitchell|SD|57301|United States|6057704124
+    </div>
+  </div>
+
+  <div class="footer">
+    Created by <a href="https://github.com/razifijazi" target="_blank">razifijazi</a>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
