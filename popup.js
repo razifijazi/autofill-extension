@@ -126,15 +126,14 @@ async function fillCard(card) {
       // Field mapping: try common selectors for each field
       var fields = {
         cardNumber: [
-          'input[name="cardnumber"]', 'input[name="card_number"]',
-          'input[name="cc-number"]', 'input[name="number"]',
-          'input[autocomplete="cc-number"]', 'input[placeholder*="card"]',
-          'input[placeholder*="Card"]', 'input[placeholder*="number"]',
-          'input[id*="card"]', 'input[id*="Card"]',
-          'input[name*="cardNum"]', 'input[name*="card_num"]',
-          'input[name*="pan"]', 'input[name*="cc"]',
-          'input[type="tel"][maxlength="19"]', 'input[type="tel"][maxlength="16"]',
-          'input[type="text"][maxlength="19"]', 'input[type="text"][maxlength="16"]'
+          'input[name="cc-number"]', 'input[name="cardnumber"]',
+          'input[name="card_number"]', 'input[name="number"]',
+          'input[name="41ccnumber"]', 'input[autocomplete="cc-number"]',
+          'input[placeholder*="card"]', 'input[placeholder*="Card"]',
+          'input[placeholder*="number"]', 'input[id*="card"]',
+          'input[id*="Card"]', 'input[name*="cardNum"]',
+          'input[name*="card_num"]', 'input[name*="pan"]',
+          'input[name*="cc"]'
         ],
         expMonth: [
           'select[name="exp-month"]', 'select[name="cc-exp-month"]',
@@ -151,28 +150,40 @@ async function fillCard(card) {
           'select[name*="expYr"]', 'select[name*="expiry_year"]'
         ],
         cvv: [
-          'input[name="cvv"]', 'input[name="cvc"]', 'input[name="cvv2"]',
-          'input[name="cc-csc"]', 'input[name="cc_csc"]',
+          'input[name="cc-csc"]', 'input[name="cvv"]',
+          'input[name="cvc"]', 'input[name="cvv2"]',
+          'input[name="cc_csc"]', 'input[name="43cvc"]',
           'input[name="securityCode"]', 'input[name="security_code"]',
           'input[autocomplete="cc-csc"]', 'input[placeholder*="CVV"]',
           'input[placeholder*="cvv"]', 'input[placeholder*="CVC"]',
-          'input[id*="cvv"]', 'input[id*="cvc"]', 'input[id*="csc"]',
+          'input[placeholder*="Security"]', 'input[id*="cvv"]',
+          'input[id*="cvc"]', 'input[id*="csc"]',
           'input[name*="cvv"]', 'input[name*="cvc"]',
           'input[type="password"][maxlength="4"]'
         ],
         firstName: [
-          'input[name="first_name"]', 'input[name="firstname"]',
-          'input[name="firstName"]', 'input[name="fname"]',
-          'input[autocomplete="given-name"]', 'input[id*="first"]',
-          'input[id*="First"]', 'input[name*="first"]',
-          'input[placeholder*="first"]', 'input[placeholder*="First"]'
+          'input[name="given-name"]', 'input[name="first_name"]',
+          'input[name="firstname"]', 'input[name="firstName"]',
+          'input[name="fname"]', 'input[name="02frstname"]',
+          'input[autocomplete="given-name"]',
+          'input[id*="first"]', 'input[id*="First"]',
+          'input[name*="first"]', 'input[placeholder*="first"]',
+          'input[placeholder*="First"]'
         ],
         lastName: [
-          'input[name="last_name"]', 'input[name="lastname"]',
-          'input[name="lastName"]', 'input[name="lname"]',
-          'input[autocomplete="family-name"]', 'input[id*="last"]',
-          'input[id*="Last"]', 'input[name*="last"]',
-          'input[placeholder*="last"]', 'input[placeholder*="Last"]'
+          'input[name="family-name"]', 'input[name="last_name"]',
+          'input[name="lastname"]', 'input[name="lastName"]',
+          'input[name="lname"]', 'input[name="04lastname"]',
+          'input[autocomplete="family-name"]',
+          'input[id*="last"]', 'input[id*="Last"]',
+          'input[name*="last"]', 'input[placeholder*="last"]',
+          'input[placeholder*="Last"]'
+        ],
+        middleName: [
+          'input[name="additional-name"]', 'input[name="middle_name"]',
+          'input[name="middleName"]', 'input[name="middle_initial"]',
+          'input[name="middleInitial"]', 'input[name="mname"]',
+          'input[autocomplete="additional-name"]'
         ],
         name: [
           'input[name="name"]', 'input[name="cardholder"]',
@@ -187,9 +198,10 @@ async function fillCard(card) {
           'input[name="address"]', 'input[name="address1"]',
           'input[name="street"]', 'input[name="billing_address"]',
           'input[name="address_line1"]', 'input[name="line1"]',
-          'input[autocomplete="address-line1"]', 'input[placeholder*="address"]',
-          'input[placeholder*="Address"]', 'input[id*="address"]',
-          'input[name*="addr"]', 'input[name*="street"]'
+          'input[name="10address1"]', 'input[autocomplete="address-line1"]',
+          'input[placeholder*="address"]', 'input[placeholder*="Address"]',
+          'input[id*="address"]', 'input[name*="addr"]',
+          'input[name*="street"]'
         ],
         address2: [
           'input[name="address2"]', 'input[name="address_line2"]',
@@ -199,14 +211,16 @@ async function fillCard(card) {
         ],
         city: [
           'input[name="city"]', 'input[name="billing_city"]',
-          'input[name="locality"]', 'input[autocomplete="address-level2"]',
+          'input[name="locality"]', 'input[name="13adr_city"]',
+          'input[autocomplete="address-level2"]',
           'input[placeholder*="city"]', 'input[placeholder*="City"]',
           'input[id*="city"]', 'input[name*="city"]',
           'select[name="city"]', 'select[id*="city"]'
         ],
         state: [
-          'select[name="state"]', 'select[name="region"]',
-          'select[name="billing_state"]', 'select[name="state_id"]',
+          'select[name="address-level1"]', 'select[name="state"]',
+          'select[name="region"]', 'select[name="billing_state"]',
+          'select[name="state_id"]', 'select[name="StateProvince"]',
           'select[id*="state"]', 'select[id*="State"]',
           'select[id*="region"]', 'select[name*="state"]',
           'select[name*="region"]', 'select[name*="province"]',
@@ -216,9 +230,10 @@ async function fillCard(card) {
           'input[id*="state"]', 'input[name*="state"]'
         ],
         zip: [
-          'input[name="zip"]', 'input[name="postal"]',
-          'input[name="zipcode"]', 'input[name="billing_zip"]',
-          'input[name="postalCode"]', 'input[name="postal_code"]',
+          'input[name="postal-code"]', 'input[name="zip"]',
+          'input[name="postal"]', 'input[name="zipcode"]',
+          'input[name="billing_zip"]', 'input[name="postalCode"]',
+          'input[name="postal_code"]', 'input[name="16addr_zip"]',
           'input[autocomplete="postal-code"]', 'input[placeholder*="zip"]',
           'input[placeholder*="ZIP"]', 'input[placeholder*="postal"]',
           'input[id*="zip"]', 'input[id*="postal"]',
@@ -229,15 +244,17 @@ async function fillCard(card) {
           'select[name="billing_country"]', 'select[name="countryCode"]',
           'select[id*="country"]', 'select[id*="Country"]',
           'select[name*="country"]', 'select[name*="Country"]',
-          'input[name="country"]', 'input[id*="country"]'
+          'input[name="country"]', 'input[id*="country"]',
+          'input[name="15_country"]'
         ],
         phone: [
-          'input[name="phone"]', 'input[name="telephone"]',
-          'input[name="billing_phone"]', 'input[name="phone_number"]',
-          'input[type="tel"]', 'input[autocomplete="tel"]',
-          'input[placeholder*="phone"]', 'input[placeholder*="Phone"]',
-          'input[id*="phone"]', 'input[name*="phone"]',
-          'input[name*="tel"]'
+          'input[name="tel"]', 'input[name="phone"]',
+          'input[name="telephone"]', 'input[name="billing_phone"]',
+          'input[name="phone_number"]', 'input[name="20homephon"]',
+          'input[name="23cellphon"]', 'input[type="tel"]',
+          'input[autocomplete="tel"]', 'input[placeholder*="phone"]',
+          'input[placeholder*="Phone"]', 'input[id*="phone"]',
+          'input[name*="phone"]', 'input[name*="tel"]'
         ]
       };
 
