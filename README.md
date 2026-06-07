@@ -99,10 +99,6 @@ autofill-extension/
 └── README.md
 ```
 
-## Credits
-
-Created by [razifijazi](https://github.com/razifijazi)
-
 ## License
 
 MIT
