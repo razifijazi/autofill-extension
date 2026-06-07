@@ -160,6 +160,20 @@ async function fillCard(card) {
           'input[name*="cvv"]', 'input[name*="cvc"]',
           'input[type="password"][maxlength="4"]'
         ],
+        firstName: [
+          'input[name="first_name"]', 'input[name="firstname"]',
+          'input[name="firstName"]', 'input[name="fname"]',
+          'input[autocomplete="given-name"]', 'input[id*="first"]',
+          'input[id*="First"]', 'input[name*="first"]',
+          'input[placeholder*="first"]', 'input[placeholder*="First"]'
+        ],
+        lastName: [
+          'input[name="last_name"]', 'input[name="lastname"]',
+          'input[name="lastName"]', 'input[name="lname"]',
+          'input[autocomplete="family-name"]', 'input[id*="last"]',
+          'input[id*="Last"]', 'input[name*="last"]',
+          'input[placeholder*="last"]', 'input[placeholder*="Last"]'
+        ],
         name: [
           'input[name="name"]', 'input[name="cardholder"]',
           'input[name="card_name"]', 'input[name="cc-name"]',
@@ -177,19 +191,29 @@ async function fillCard(card) {
           'input[placeholder*="Address"]', 'input[id*="address"]',
           'input[name*="addr"]', 'input[name*="street"]'
         ],
+        address2: [
+          'input[name="address2"]', 'input[name="address_line2"]',
+          'input[name="line2"]', 'input[name="apt"]',
+          'input[autocomplete="address-line2"]', 'input[id*="address2"]',
+          'input[name*="address2"]', 'input[name*="suite"]'
+        ],
         city: [
           'input[name="city"]', 'input[name="billing_city"]',
           'input[name="locality"]', 'input[autocomplete="address-level2"]',
           'input[placeholder*="city"]', 'input[placeholder*="City"]',
-          'input[id*="city"]', 'input[name*="city"]'
+          'input[id*="city"]', 'input[name*="city"]',
+          'select[name="city"]', 'select[id*="city"]'
         ],
         state: [
-          'input[name="state"]', 'input[name="region"]',
           'select[name="state"]', 'select[name="region"]',
+          'select[name="billing_state"]', 'select[name="state_id"]',
+          'select[id*="state"]', 'select[id*="State"]',
+          'select[id*="region"]', 'select[name*="state"]',
+          'select[name*="region"]', 'select[name*="province"]',
+          'input[name="state"]', 'input[name="region"]',
           'input[name="billing_state"]', 'input[autocomplete="address-level1"]',
           'input[placeholder*="state"]', 'input[placeholder*="State"]',
-          'select[id*="state"]', 'select[id*="region"]',
-          'input[name*="state"]', 'select[name*="state"]'
+          'input[id*="state"]', 'input[name*="state"]'
         ],
         zip: [
           'input[name="zip"]', 'input[name="postal"]',
@@ -199,6 +223,13 @@ async function fillCard(card) {
           'input[placeholder*="ZIP"]', 'input[placeholder*="postal"]',
           'input[id*="zip"]', 'input[id*="postal"]',
           'input[name*="zip"]', 'input[name*="postal"]'
+        ],
+        country: [
+          'select[name="country"]', 'select[name="country_id"]',
+          'select[name="billing_country"]', 'select[name="countryCode"]',
+          'select[id*="country"]', 'select[id*="Country"]',
+          'select[name*="country"]', 'select[name*="Country"]',
+          'input[name="country"]', 'input[id*="country"]'
         ],
         phone: [
           'input[name="phone"]', 'input[name="telephone"]',
@@ -211,26 +242,40 @@ async function fillCard(card) {
       };
 
       function setVal(el, val) {
-        if (!el) return false;
-        var nativeSetter = Object.getOwnPropertyDescriptor(
-          window.HTMLInputElement.prototype, 'value'
-        ) || Object.getOwnPropertyDescriptor(
-          window.HTMLSelectElement.prototype, 'value'
-        );
+        if (!el || !val) return false;
         if (el.tagName === 'SELECT') {
-          // Try to match option
           var opts = el.options;
+          var valLower = val.toLowerCase();
+          var matched = false;
           for (var i = 0; i < opts.length; i++) {
-            if (opts[i].value === val || opts[i].text === val ||
-                opts[i].value === val.replace(/^0/, '') || opts[i].text.toLowerCase() === val.toLowerCase()) {
-              el.selectedIndex = i;
-              break;
+            var optVal = opts[i].value.toLowerCase();
+            var optText = opts[i].text.toLowerCase();
+            // Exact match on value or text
+            if (optVal === valLower || optText === valLower) {
+              el.selectedIndex = i; matched = true; break;
+            }
+            // Partial match (e.g. "SD" matches "South Dakota", "US" matches "United States")
+            if (optText.indexOf(valLower) !== -1 || valLower.indexOf(optText) !== -1) {
+              el.selectedIndex = i; matched = true; break;
+            }
+            // Match without spaces/dashes (e.g. "M4W3W1" matches "M4W 3W1")
+            if (optVal.replace(/[\s-]/g, '') === valLower.replace(/[\s-]/g, '')) {
+              el.selectedIndex = i; matched = true; break;
             }
           }
-        } else if (nativeSetter && nativeSetter.set) {
-          nativeSetter.set.call(el, val);
+          if (!matched) {
+            // Try setting value directly
+            el.value = val;
+          }
         } else {
-          el.value = val;
+          var nativeSetter = Object.getOwnPropertyDescriptor(
+            window.HTMLInputElement.prototype, 'value'
+          );
+          if (nativeSetter && nativeSetter.set) {
+            nativeSetter.set.call(el, val);
+          } else {
+            el.value = val;
+          }
         }
         el.dispatchEvent(new Event('input', { bubbles: true }));
         el.dispatchEvent(new Event('change', { bubbles: true }));
@@ -246,24 +291,91 @@ async function fillCard(card) {
         return null;
       }
 
+      // Label-based fallback: find input/select near a label text
+      function findByLabel(labelText) {
+        var labels = document.querySelectorAll('label');
+        for (var i = 0; i < labels.length; i++) {
+          var lbl = labels[i].textContent.trim().toLowerCase();
+          if (lbl === labelText.toLowerCase() || lbl.indexOf(labelText.toLowerCase()) !== -1) {
+            // Check for associated input
+            if (labels[i].htmlFor) {
+              var el = document.getElementById(labels[i].htmlFor);
+              if (el) return el;
+            }
+            // Check for input/select inside label
+            var inner = labels[i].querySelector('input, select');
+            if (inner) return inner;
+            // Check next sibling
+            var next = labels[i].nextElementSibling;
+            if (next && (next.tagName === 'INPUT' || next.tagName === 'SELECT')) return next;
+            // Check parent's next sibling
+            var parent = labels[i].parentElement;
+            if (parent) {
+              var sib = parent.nextElementSibling;
+              if (sib) {
+                var inp = sib.querySelector('input, select');
+                if (inp) return inp;
+              }
+            }
+          }
+        }
+        return null;
+      }
+
       var filled = 0;
+
+      // Split name into first/last
+      var nameParts = data.name.trim().split(/\s+/);
+      var firstName = nameParts[0] || '';
+      var lastName = nameParts.slice(1).join(' ') || '';
+
+      // Split address into address + address2 (look for apt/unit/trailer/suite)
+      var addr = data.address;
+      var addr2 = '';
+      var aptMatch = addr.match(/(\b(?:apt|unit|trlr|trailer|suite|ste|floor|fl|bldg|building|#)\b\.?\s*\S+)$/i);
+      if (aptMatch) {
+        addr2 = aptMatch[1];
+        addr = addr.substring(0, addr.length - addr2.length).trim();
+      }
+
       var map = {
         cardNumber: data.number,
         expMonth: data.month,
         expYear: data.year,
         cvv: data.cvv,
+        firstName: firstName,
+        lastName: lastName,
         name: data.name,
-        address: data.address,
+        address: addr,
+        address2: addr2,
         city: data.city,
         state: data.state,
         zip: data.zip,
+        country: data.country,
         phone: data.phone
       };
 
+      // Label fallback names
+      var labelNames = {
+        firstName: 'First name',
+        lastName: 'Last name',
+        address: 'Street address',
+        address2: 'Address 2',
+        city: 'City',
+        state: 'State',
+        zip: 'Zip',
+        country: 'Country',
+        phone: 'Phone'
+      };
+
       for (var key in map) {
-        if (map[key] && findField(fields[key])) {
-          if (setVal(findField(fields[key]), map[key])) filled++;
-        }
+        if (!map[key]) continue;
+        var el = null;
+        // Try selector-based first
+        if (fields[key]) el = findField(fields[key]);
+        // Try label-based fallback
+        if (!el && labelNames[key]) el = findByLabel(labelNames[key]);
+        if (el && setVal(el, map[key])) filled++;
       }
 
       // Show result
